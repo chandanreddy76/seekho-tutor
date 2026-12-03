@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Pen – a maths tutor that marks your thinking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E8EDF7; --paper:#F7F9FD; --rule:#CBDAF0; --margin:#E2564B;
+  --ink:#1B2A6B; --pen:#D3342A; --ok:#1E8A5A; --amber:#9A6700; --muted:#5B6585; --card:#fff;
+  --ui:'Atkinson Hyperlegible','Noto Sans','Noto Sans Devanagari','Noto Sans Kannada','Noto Sans Tamil','Noto Sans Telugu',system-ui,sans-serif;
+  --hand:'Kalam','Noto Sans Devanagari',cursive;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--desk);color:#1c2140;font-family:var(--ui);font-size:17px;line-height:1.5}
+button,input,textarea,select{font:inherit}
+:focus-visible{outline:3px solid #3b5bdb;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 28px}
+.brand{font-family:var(--hand);font-weight:700;font-size:26px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--pen)}
+.lang{border:1px solid #b9c4e0;background:#fff;border-radius:8px;padding:6px 10px;color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:0 28px 60px}
+h1{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:clamp(30px,4.6vw,52px);line-height:1.15;margin:18px 0 8px;max-width:17em}
+.lede{color:var(--muted);max-width:36em;margin:0 0 26px}
+.btn{border:0;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff}
+.btn:hover{background:#13205a}.btn[disabled]{opacity:.5;cursor:default}
+.btn.pen{background:var(--pen)}.btn.pen:hover{background:#b82a21}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.small{padding:6px 12px;font-size:15px}
+.link{background:none;border:0;color:#2b4acb;text-decoration:underline;cursor:pointer;padding:0}
+/* upload */
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.drop{background:var(--paper);border:2px dashed #9fb2da;border-radius:6px;min-height:230px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
+.drop.has{border-style:solid;border-color:var(--ink)}
+.drop:hover{border-color:var(--ink)}
+.drop h3{font-family:var(--hand);font-size:24px;margin:0;color:var(--ink)}
+.drop p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.drop img{max-width:100%;max-height:260px;border-radius:3px}
+.typed{width:100%;min-height:150px;border:1.5px solid #9fb2da;border-radius:6px;padding:10px;font-family:var(--hand);font-size:19px;background:var(--paper);color:var(--ink)}
+.under{display:flex;justify-content:space-between;margin-top:8px;font-size:15px}
+.actions{margin-top:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.err{color:#a1261d;background:#fdecea;border-left:4px solid var(--pen);padding:10px 14px;border-radius:4px;margin-top:16px}
+/* work screen */
+.work{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:start}
+.page{background:var(--paper);border-radius:4px;box-shadow:0 1px 0 #b8c5e4,0 10px 30px rgba(27,42,107,.12);padding:22px 22px 26px 64px;position:relative;
+  background-image:repeating-linear-gradient(transparent 0 39px,var(--rule) 39px 40px);background-position:0 14px}
+.page:before{content:"";position:absolute;left:46px;top:0;bottom:0;width:2px;background:var(--margin)}
+.page .q{font-family:var(--hand);color:var(--ink);font-size:20px;line-height:40px;margin:0}
+.eqrow{display:flex;align-items:center;gap:10px;min-height:40px;font-family:var(--hand);font-size:22px;color:var(--ink)}
+.lbl{font-family:var(--ui);font-size:14px;color:var(--muted)}
+.line{display:grid;grid-template-columns:28px 1fr auto;align-items:center;min-height:40px;font-family:var(--hand);font-size:24px;color:var(--ink);position:relative}
+.line .n{font-family:var(--ui);font-size:13px;color:var(--muted);margin-left:-44px;width:32px;text-align:right}
+.line .mark{font-family:var(--ui);font-size:15px;font-weight:700;padding-left:10px}
+.line.ok .mark{color:var(--ok)} .line.uncertain .mark{color:var(--amber)} .line.unchecked{opacity:.45}
+.line.unverified .mark{color:var(--muted);font-weight:400}
+.line.error{color:var(--pen)}
+.line.error .t{text-decoration:underline wavy var(--pen);text-underline-offset:6px;text-decoration-thickness:1.5px}
+.line.error:before{content:"";position:absolute;left:-60px;right:-18px;top:3px;bottom:3px;background:rgba(211,52,42,.09);border-left:5px solid var(--pen);z-index:0}
+.line>*{position:relative;z-index:1}
+.line .mark.pen{color:var(--pen)}
+.edit{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;text-decoration:underline;margin-left:8px}
+.lineinput{font-family:var(--hand);font-size:22px;border:1.5px solid var(--ink);border-radius:4px;padding:2px 8px;width:100%;background:#fff;color:var(--ink)}
+.note{font-family:var(--ui);font-size:15px;color:var(--amber);margin:-4px 0 8px;line-height:1.35}
+sup{font-size:.65em;line-height:0}
+.photo{margin-top:16px;position:relative;display:inline-block;max-width:100%}
+.photo img{max-width:100%;display:block;border-radius:3px;border:1px solid #b8c5e4}
+.band{position:absolute;left:0;right:0;border:2.5px solid var(--pen);background:rgba(211,52,42,.14);border-radius:3px;pointer-events:none}
+.band b{position:absolute;right:4px;top:-11px;background:var(--pen);color:#fff;font:700 12px var(--ui);padding:1px 7px;border-radius:9px}
+/* right column */
+.card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(27,42,107,.1)}
+.card h2{font-family:var(--hand);color:var(--ink);font-size:26px;margin:0 0 6px}
+.verdict{border-left:5px solid var(--pen);padding-left:14px}
+.verdict.good{border-color:var(--ok)}.verdict.warn{border-color:var(--amber)}
+.stages{display:flex;gap:6px;margin-bottom:14px}
+.stages span{flex:1;font-size:13px;text-align:center;padding:6px 2px;border-radius:8px;background:#eef1f9;color:var(--muted);transition:background .3s}
+.stages span.on{background:var(--ink);color:#fff}
+.ladder{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.ladder i{width:11px;height:11px;border-radius:50%;background:#d6dcee;display:inline-block}
+.ladder i.on{background:var(--pen)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:14px;border:1px solid #c2cce6;border-radius:999px;padding:2px 12px;color:var(--ink);background:#f4f6fc}
+.chat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
+.msg{padding:10px 14px;border-radius:12px;max-width:92%;white-space:pre-wrap}
+.msg.tutor{background:#EEF2FC;border-bottom-left-radius:3px;align-self:flex-start}
+.msg.student{background:var(--ink);color:#fff;border-bottom-right-radius:3px;align-self:flex-end;font-family:var(--hand);font-size:20px;line-height:1.35}
+.msg.typing{color:var(--muted)}
+.compose{display:flex;gap:8px;margin-top:10px}
+.compose input{flex:1;border:1.5px solid #9fb2da;border-radius:10px;padding:10px 12px;font-family:var(--hand);font-size:20px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.help{font-size:14px;color:var(--muted);margin-top:8px}
+.summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0}
+.summary dt{color:var(--muted)}.summary dd{margin:0;font-weight:700}
+.spinner{display:inline-block;width:14px;height:14px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+@media(max-width:900px){.uploads,.work{grid-template-columns:1fr}.page{padding-left:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><i></i>Red Pen</div>
+  <label class="lbl">Tutor language
+    <select id="lang" class="lang"><option>English</option><option>Hindi</option><option>Kannada</option><option>Tamil</option><option>Telugu</option></select>
+  </label>
+</div>
+
+<main>
+<!-- SCREEN 1: upload -->
+<section id="s-upload">
+  <h1>Show me your working. I'll point at the line where it went wrong.</h1>
+  <p class="lede">I won't hand you the answer. You'll find the mistake, fix it in your own words, and I'll check each line you write.</p>
+  <div class="uploads">
+    <div>
+      <label class="drop" id="dropQ" for="fileQ"><h3>1. The question</h3><p>Tap to add a photo of the question</p></label>
+      <input type="file" id="fileQ" accept="image/*" hidden>
+      <div class="under"><button class="link" id="typeQ">Type it instead</button><span class="lbl" id="nameQ"></span></div>
+      <textarea id="textQ" class="typed hidden" placeholder="Solve for x: 2(x+3) = 12"></textarea>
+    </div>
+    <div>
+      <label class="drop" id="dropS" for="fileS"><h3>2. Your attempt</h3><p>Tap to add a photo of your handwritten working</p></label>
+      <input type="file" id="fileS" accept="image/*" hidden>
+      <div class="under"><button class="link" id="typeS">Type it instead</button><span class="lbl" id="nameS"></span></div>
+      <textarea id="textS" class="typed hidden" placeholder="One line per step:&#10;2x+3=12&#10;2x=9&#10;x=9/2"></textarea>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" id="go">Find my mistake</button><span class="lbl">Photos are only used to read your working. Use good light and keep the page flat.</span></div>
+  <div id="upErr"></div>
+</section>
+
+<!-- SCREEN 2: notebook + tutor -->
+<section id="s-work" class="hidden">
+  <div class="work">
+    <div>
+      <div class="page" id="page"></div>
+      <div id="photoWrap"></div>
+    </div>
+    <div id="guide"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 2*(x+3)  ->  2(x+3);  x^2 -> x<sup>2</sup>
+const pretty = s => esc(s).replace(/(?<=[\dA-Za-z)])\*(?=[A-Za-z(])/g, '').replace(/\*/g, '·')
+  .replace(/\^\(([^)]*)\)/g, '<sup>$1</sup>').replace(/\^(-?\w+)/g, '<sup>$1</sup>');
+
+const st = { files:{q:null,s:null}, typed:{q:false,s:false}, data:null, steps:[], setup:'', results:[], verdict:null,
+             errIdx:null, editing:null, session:null, chat:[], busy:false, solImg:null };
+
+async function api(path, opts){
+  let r;
+  try { r = await fetch(path, opts); } catch { throw new Error('Cannot reach the server. Is it running?'); }
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Something went wrong. Please try again.');
+  return j;
+}
+const post = (p, body) => api(p, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+
+/* ---------- upload screen ---------- */
+function wireDrop(key, fileId, dropId, nameId, typeBtn, textId){
+  $('#'+fileId).onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    st.files[key] = f;
+    $('#'+dropId).classList.add('has');
+    $('#'+dropId).innerHTML = `<img alt="Preview of your ${key==='q'?'question':'attempt'}" src="${URL.createObjectURL(f)}">`;
+    $('#'+nameId).textContent = f.name;
+  };
+  $('#'+typeBtn).onclick = () => {
+    st.typed[key] = !st.typed[key];
+    $('#'+textId).classList.toggle('hidden', !st.typed[key]);
+    $('#'+dropId).classList.toggle('hidden', st.typed[key]);
+    $('#'+typeBtn).textContent = st.typed[key] ? 'Use a photo instead' : 'Type it instead';
+  };
+}
+wireDrop('q','fileQ','dropQ','nameQ','typeQ','textQ');
+wireDrop('s','fileS','dropS','nameS','typeS','textS');
+
+$('#go').onclick = async () => {
+  $('#upErr').innerHTML = '';
+  const fd = new FormData();
+  if(st.typed.q) fd.append('question_text', $('#textQ').value); else if(st.files.q) fd.append('question_image', st.files.q);
+  if(st.typed.s) fd.append('solution_text', $('#textS').value); else if(st.files.s) fd.append('solution_image', st.files.s);
+  const hasQ = st.typed.q ? $('#textQ').value.trim() : st.files.q, hasS = st.typed.s ? $('#textS').value.trim() : st.files.s;
+  if(!hasQ || !hasS){ $('#upErr').innerHTML = '<div class="err">Add both the question and your working (a photo or typed text).</div>'; return; }
+  const b = $('#go'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>Reading your handwriting…';
+  try{
+    st.data = await api('/api/extract', {method:'POST', body:fd});
+    st.steps = st.data.steps; st.setup = st.data.question.setup || '';
+    st.solImg = st.files.s && !st.typed.s ? URL.createObjectURL(st.files.s) : null;
+    $('#s-upload').classList.add('hidden'); $('#s-work').classList.remove('hidden');
+    await verify();
+  }catch(e){ $('#upErr').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  finally{ b.disabled = false; b.textContent = 'Find my mistake'; }
+};
+
+/* ---------- verification ---------- */
+async function verify(){
+  st.guideErr = '';
+  try{
+    const r = await post('/api/verify', {setup:st.setup, steps:st.steps.map(s=>({id:s.id,expr:s.expr,confidence:s.confidence}))});
+    st.results = r.results; st.verdict = r.verdict; st.errIdx = r.error_index; st.confirmIds = r.needs_confirmation;
+  }catch(e){ st.results=[]; st.verdict='input_error'; st.guideErr = e.message; }
+  render();
+}
+
+/* ---------- rendering ---------- */
+function render(){ renderPage(); renderPhoto(); renderGuide(); }
+
+function renderPage(){
+  const locked = !!st.session;
+  let h = `<p class="q">${esc(st.data.question.text || '')}</p>`;
+  h += `<div class="eqrow"><span class="lbl">Equation I read</span> `;
+  h += st.editing==='setup'
+    ? `<input class="lineinput" id="editSetup" value="${esc(st.setup)}" aria-label="Edit equation">`
+    : `<span>${st.setup ? pretty(st.setup) : '—'}</span>${locked?'':'<button class="edit" data-edit="setup">edit</button>'}`;
+  h += `</div>`;
+  st.steps.forEach((s,i) => {
+    const r = st.results[i] || {status:'unchecked'};
+    const cls = r.status === 'error' ? 'error' : r.status;
+    const mark = {ok:'✓', error:'✗', uncertain:'?', unreadable:'?', unverified:'·', unchecked:''}[r.status] || '';
+    h += `<div class="line ${cls}"><span class="n">${i+1}</span>`;
+    h += st.editing===i ? `<input class="lineinput" id="editLine" value="${esc(s.expr)}" aria-label="Edit line ${i+1}">`
+                        : `<span class="t">${pretty(s.expr)}</span>`;
+    h += `<span class="mark ${r.status==='error'?'pen':''}">${mark}${(!locked && st.editing!==i)?`<button class="edit" data-edit="${i}">edit</button>`:''}</span></div>`;
+    if(r.status==='uncertain' || r.status==='unreadable')
+      h += `<div class="note">${r.status==='uncertain' ? `I'm not sure I read line ${i+1} correctly.` : esc(r.reason)} Is it what you wrote? <button class="link" data-confirm="${i}">Yes, that's right</button></div>`;
+  });
+  $('#page').innerHTML = h;
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const v=b.dataset.edit; st.editing = v==='setup'?'setup':+v; renderPage(); const el=$('#editSetup')||$('#editLine'); el&&el.focus(); });
+  document.querySelectorAll('[data-confirm]').forEach(b => b.onclick = () => { st.steps[+b.dataset.confirm].confidence = 1; verify(); });
+  const commit = async (isSetup) => { const el = isSetup ? $('#editSetup') : $('#editLine'); if(!el) return;
+    if(isSetup) st.setup = el.value.trim(); else { const s = st.steps[st.editing]; s.expr = el.value.trim(); s.confidence = 1; }
+    st.editing = null; await verify(); };
+  const es = $('#editSetup'), el = $('#editLine');
+  [es, el].forEach((inp, k) => inp && (inp.onkeydown = e => { if(e.key==='Enter') commit(k===0); if(e.key==='Escape'){st.editing=null;renderPage();} }, inp.onblur = () => setTimeout(()=>st.editing!==null&&commit(k===0),150)));
+}
+
+function renderPhoto(){
+  const w = $('#photoWrap');
+  if(!st.solImg){ w.innerHTML=''; return; }
+  const s = st.errIdx!=null ? st.steps[st.errIdx] : null;
+  let band = '';
+  if(s && s.y_bottom > s.y_top){
+    const top = Math.max(0, s.y_top-0.01)*100, hgt = Math.min(1, s.y_bottom+0.01)*100 - top;
+    band = `<div class="band" style="top:${top}%;height:${hgt}%"><b>line ${st.errIdx+1}</b></div>`;
+  }
+  w.innerHTML = `<div class="photo"><img alt="Your handwritten working" src="${st.solImg}">${band}</div>
+    ${band?'<p class="help">The red box is approximate. The line numbers on the page are what count.</p>':''}`;
+}
+
+function renderGuide(){
+  const g = $('#guide');
+  if(st.session){ return renderTutor(); }
+  const probs = (st.data.problems||[]).length ? `<p class="help">Reading notes: ${esc(st.data.problems.join('; '))}</p>` : '';
+  let h = '';
+  if(st.verdict==='input_error'){
+    h = `<div class="card"><h2>I need a clearer equation</h2><p>${esc(st.guideErr)}</p></div>`;
+  } else if(st.verdict==='error'){
+    const n = st.errIdx+1, above = st.errIdx===0 ? 'the equation in the question' : `line ${st.errIdx}`;
+    h = `<div class="card"><div class="verdict"><h2>Line ${n} doesn't follow from ${above}</h2>
+      <p>I checked it with a calculator, not by guessing. Before we work on it: is line ${n} exactly what you wrote?</p></div>
+      <div class="actions"><button class="btn pen" id="startBtn">Yes, help me find the slip</button>
+      <button class="btn ghost" id="fixRead">No, I misread it</button></div>${probs}</div>`;
+  } else if(st.verdict==='needs_confirmation'){
+    h = `<div class="card"><div class="verdict warn"><h2>Let's check my reading first</h2>
+      <p>One line is hard for me to read, so I won't say anything is wrong yet. Confirm or edit it on the page.</p></div>${probs}</div>`;
+  } else if(st.verdict==='all_correct'){
+    h = `<div class="card"><div class="verdict good"><h2>Every line follows, and it's solved</h2><p>I found no mistake in your working. Nicely done.</p></div>
+      <div class="actions"><button class="btn" onclick="location.reload()">Try another problem</button></div></div>`;
+  } else {
+    h = `<div class="card"><div class="verdict warn"><h2>No mistakes so far, but you're not done</h2>
+      <p>Every line you wrote is correct. The last line isn't solved for the unknown yet. Try finishing it, or check I read the last line correctly.</p></div>
+      <div class="actions"><button class="btn" onclick="location.reload()">Try another problem</button></div></div>`;
+  }
+  g.innerHTML = h;
+  const sb = $('#startBtn'); if(sb) sb.onclick = startSession;
+  const fr = $('#fixRead'); if(fr) fr.onclick = () => { st.editing = st.errIdx; renderPage(); const el=$('#editLine'); el&&el.focus(); };
+}
+
+async function startSession(){
+  const b = $('#startBtn'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>Thinking about your line…';
+  try{
+    const r = await post('/api/session/start', {question:st.data.question.text, setup:st.setup, language:$('#lang').value,
+      steps:st.steps.map(s=>({id:s.id,expr:s.expr,confidence:s.confidence}))});
+    st.session = r; st.chat = [{role:'tutor', text:r.message}];
+    render();
+  }catch(e){ b.disabled=false; b.textContent='Yes, help me find the slip'; $('#guide').insertAdjacentHTML('beforeend', `<div class="err">${esc(e.message)}</div>`); }
+}
+
+function renderTutor(){
+  const s = st.session;
+  const stages = s.stages.map((n,i)=>`<span class="${s.stage>=i+1?'on':''}">${esc(n)}</span>`).join('');
+  const dots = [0,1,2,3,4,5].map(i=>`<i class="${i<=s.rung && s.phase==='fixing'?'on':''}"></i>`).join('');
+  const label = e => e.replace(/_/g,' ');
+  let h = `<div class="card"><div class="stages" aria-label="Progress">${stages}</div>`;
+  if(s.phase==='fixing'){
+    h += `<div class="ladder" title="How much help you've had so far">${dots}<span>Help level: ${esc(s.rung_name)}${s.mode==='simple'?' · simpler mode':''}</span></div>`;
+    h += `<div class="tags"><span class="tag">Line ${s.line_no}</span><span class="tag">${esc(label(s.error_type))}</span><span class="tag">${esc(s.concept)}</span></div>`;
+  }
+  h += `<div class="chat" id="chat" aria-live="polite">${st.chat.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join('')}${st.busy?'<div class="msg tutor typing">…</div>':''}</div>`;
+  if(s.phase==='done'){
+    const su = s.summary, ind = {high:'You needed very little help', medium:'You worked through it with some help', building:'Hard topic: it will get easier with practice'}[su.independence];
+    h += `<div class="summary"><h2>You fixed it yourself</h2><dl><dt>Idea to remember</dt><dd>${esc(su.concept)}</dd>
+      <dt>Help needed</dt><dd>${esc(su.hint_level_reached)}</dd><dt>Result</dt><dd>${esc(ind)}</dd></dl>
+      <div class="actions"><button class="btn" onclick="location.reload()">Try another problem</button></div></div>`;
+  } else {
+    h += `<form class="compose" id="form"><input id="reply" autocomplete="off" aria-label="Your reply" placeholder="${s.phase==='fixing'?'Answer in words, or write the corrected line':'Write your next line, e.g. 2x = 6'}"><button class="btn" ${st.busy?'disabled':''}>Send</button></form>`;
+    if(s.phase==='fixing') h += `<div class="quick"><button class="btn ghost small" data-q="I don't understand">I'm confused</button><button class="btn ghost small" data-q="Can you show me an example?">Show me an example</button></div>`;
+    h += `<p class="help">Use * for × and ^ for powers if you like, e.g. 2(x+3) or x^2.</p>`;
+  }
+  h += `</div>`;
+  $('#guide').innerHTML = h;
+  const c = $('#chat'); if(c) c.scrollTop = c.scrollHeight;
+  const f = $('#form'); if(f){ f.onsubmit = e => { e.preventDefault(); const v=$('#reply').value.trim(); if(v) send(v); }; if(!st.busy) $('#reply').focus(); }
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => send(b.dataset.q));
+}
+
+async function send(text){
+  if(st.busy) return;
+  st.chat.push({role:'student', text}); st.busy = true; renderTutor();
+  try{
+    const r = await post(`/api/session/${st.session.session_id}/reply`, {message:text});
+    st.session = r; st.chat.push({role:'tutor', text:r.message});
+  }catch(e){ st.chat.push({role:'tutor', text:'⚠ '+e.message}); }
+  st.busy = false; renderTutor();
+}
+</script>
+</body>
+</html>
